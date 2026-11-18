@@ -1948,3 +1948,319 @@ os requisitos; anotado para não parecer lapso.
 **Etapa E4 encerrada.** Requisito 6 integralmente satisfeito: 6.1 e 6.2 pela
 remoção, 6.3 pela ausência no índice, 6.4 por vacuidade (tarefa 5.1) e 6.5
 pelo `--help` vivo. Próxima etapa: **E5**, tarefa 6.1.
+
+---
+
+## E5 — Contrato do nome de frame e migração para f-string (Req. 7, 8)
+
+### 6.1 — Pré-condição de entrada em E5 ✅ **verde**
+
+**Data:** 18/11/2026
+**Requisitos:** 10.1, 10.2, 10.3
+**Natureza:** somente leitura sobre o código — nenhum arquivo de `src/` ou
+`tests/` foi tocado, e em especial `video_sampler.py` continua intacto.
+
+#### ✅ 1. Portão P1 verde (Req. 10.1)
+
+P1 foi fechado na tarefa 2.4 e commitado em `46ee387` ("build: add dev tooling
+and pass foundation gate P1"); `tasks.md:125` marca 2.4 como `[x]`. As três
+verificações foram reconferidas agora, com a árvore em `67908d4`:
+
+```
+$ .venv/Scripts/python -m pytest -q
+..........                                       [100%]
+10 passed in 0.11s
+
+$ .venv/Scripts/market-analyzer --help
+(usage completo)                                 → código de saída 0
+
+$ .venv/Scripts/python -m ruff check .
+Found 15 errors.
+[*] 15 fixable with `--fix`.
+```
+
+As **15** `UP032` são o número corrigido do portão (resolução registrada em
+2.4) e são também o estado de partida de E5. Delas, 9 caem nas tarefas 6.5
+(`ocr_batch`, 5), 6.6 (`video_sampler`, 3) e 6.7 (`price_ocr`, 1), convertidas
+à mão junto com cada reescrita. Sobram para a 6.8 os 12 alvos de `cli.py` e
+`csv_loader.py`, dos quais o `--fix` resolve 6 — as outras 6 (`cli.py:49-53`,
+`csv_loader.py:19`) o `UP032` não enxerga.
+
+#### ✅ 2. `tests/test_video_sampler.py` coleta e executa (Req. 10.2, 10.3)
+
+```
+$ .venv/Scripts/python -m pytest tests/test_video_sampler.py -v
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\yjovencio\Desktop\market\market-analyzer
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/test_video_sampler.py::VideoSamplerTests::test_rejects_missing_video PASSED       [ 50%]
+tests/test_video_sampler.py::VideoSamplerTests::test_rejects_non_positive_interval PASSED [100%]
+
+2 passed in 0.09s
+```
+
+**2 coletados, 2 executados, 2 passando, nenhum erro de coleta.** O módulo
+"executa de fato", que é a redação exata do critério 10.3.
+
+#### Por que agora roda
+
+O `tech.md` ainda registra que este arquivo "nem importa, por falta de
+`imageio_ffmpeg` — ou seja, hoje nunca roda". O teste importa `sample_video`
+no topo e `video_sampler.py:4` tem `import imageio_ffmpeg` no topo do módulo,
+então a coleta morria na dependência ausente, antes de qualquer caso. O que
+mudou foi E1:
+
+```
+$ .venv/Scripts/python -c "import imageio_ffmpeg; ..."
+imageio_ffmpeg 0.8.1
+  .venv/Lib/site-packages/imageio_ffmpeg/__init__.py
+```
+
+Importante não confundir causa com cura: a rede de teste do Req. 10.3 existe
+porque a **dependência foi instalada**, não porque o módulo deixou de
+importá-la no topo. Trocar esse import de topo por `require_imageio_ffmpeg()`
+dentro de `sample_video()` é precisamente o trabalho da tarefa 6.6.
+
+#### Alcance real da rede — anotado por honestidade
+
+Os 2 casos cobrem apenas os dois guardas de validação no topo de
+`sample_video`: `interval_seconds=0` → `ValueError` e vídeo inexistente →
+`FileNotFoundError`. Nenhum dos dois chega a `imageio_ffmpeg.read_frames`, ao
+laço de decodificação ou à linha 40, que é onde mora o literal
+`"frame_{:06.1f}s.png".format(timestamp)` a ser substituído por
+`frame_name()`.
+
+Consequência prática: a pré-condição está satisfeita — o módulo importa, seus
+casos rodam e passam, e uma quebra de importação ou de assinatura pública
+passa a ser detectada —, mas **quem cobre a troca do literal é
+`tests/test_frame_naming.py` (tarefa 6.3)**, não estes dois casos. Por isso a
+subordem do grupo não é negociável e a 6.6 segue sendo o maior risco da spec.
+
+#### Árvore de trabalho
+
+```
+$ git status --porcelain
+ M .sdd/specs/fundacao-projeto/impl-log.md
+ M .sdd/specs/fundacao-projeto/tasks.md
+```
+
+Só o diário e o checkbox da 6.1. Nenhuma alteração em código, como a natureza
+da tarefa exige.
+
+#### Sem commit — praxe do diário
+
+As tarefas somente-leitura de E0 (1.1 a 1.4) não geraram commit próprio: suas
+entradas entraram junto com o commit do portão seguinte (`46ee387`). A 6.1 tem
+a mesma natureza — não muda nada no projeto —, então nada foi commitado aqui.
+Esta baixa documental acompanha o primeiro commit de E5 que produza código
+(6.2/6.3) ou, no limite, o portão P4.
+
+#### Veredito
+
+**Pré-condição aprovada. E5 liberada.** Próxima tarefa: **6.2 — criar
+`src/market_analyzer/ingestion/frame_naming.py`**.
+
+---
+
+### 6.2 — `ingestion/frame_naming.py`, a definição única do nome de frame ✅
+
+**Data:** 18/11/2026
+**Requisitos:** 7.5, 8.1, 8.6
+**Natureza:** um arquivo novo, nenhum arquivo existente tocado.
+`video_sampler.py`, `ocr_batch.py` e `price_ocr.py` continuam intactos — são
+as tarefas 6.5, 6.6 e 6.7. Nenhum `ruff check --fix` foi executado (só a 6.8
+pode rodá-lo); o `ruff check` sem `--fix` é leitura e foi usado como
+verificação.
+
+#### Sobre a ordem: módulo agora, testes na 6.3
+
+A spec declara a subordem de E5 como parte do design, e ela inverte o
+test-first: a 6.2 cria o contrato e a 6.3 cria `tests/test_frame_naming.py`,
+que deve passar **antes** de qualquer consumidor mudar. Seguimos a spec. O
+módulo nasce, portanto, sem teste versionado nesta tarefa — a rede de proteção
+da troca do literal de `video_sampler.py:40` é a 6.3, exatamente como a
+entrada da 6.1 já anotava. O contrato foi exercido manualmente aqui (seção 2
+abaixo) para não entregar código não executado, mas essa execução não
+substitui a 6.3.
+
+#### 1. O módulo
+
+`src/market_analyzer/ingestion/frame_naming.py`, 37 linhas:
+
+```python
+import re
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Final
+
+FRAME_GLOB: Final[str] = "frame_*.png"
+
+_FRAME_NAME: Final[re.Pattern[str]] = re.compile(r"^frame_(\d{4,}\.\d)s\.png$")
+
+_INFINITY: Final[float] = float("inf")
+
+
+def frame_name(seconds: float) -> str:
+    """Build the canonical sampled-frame filename for a timestamp."""
+    # The chained comparison also rejects NaN, since every NaN comparison is
+    # false, so finiteness needs no extra import.
+    if not 0.0 <= seconds < _INFINITY:
+        raise ValueError(
+            f"Frame timestamp must be finite and non-negative: {seconds!r}"
+        )
+    return f"frame_{seconds:06.1f}s.png"
+
+
+def frame_seconds(path: Path) -> float:
+    """Recover the timestamp encoded in a sampled-frame filename."""
+    match = _FRAME_NAME.fullmatch(path.name)
+    if match is None:
+        raise ValueError(f"Invalid sampled frame name: {path.name}")
+    return float(match.group(1))
+
+
+def sort_frames(paths: Iterable[Path]) -> list[Path]:
+    """Order sampled frames by their numeric timestamp, never lexicographically."""
+    return sorted(paths, key=frame_seconds)
+```
+
+Pontos de desenho, todos vindos do §6.1 do `design.md`:
+
+- **`frame_name` é f-string normal**, não `.format()` nem template guardado em
+  constante. O formato aparece uma vez só, dentro da função que é o contrato
+  (Req. 7.5: exceção resolvida por extração de função, nunca por `# noqa`).
+- **`sort_frames` é pura:** recebe iterável e devolve lista; não varre
+  diretório — quem varre é `ocr_batch`, com `frames_dir.glob(FRAME_GLOB)` — e
+  **propaga** o `ValueError` de um nome intruso, porque `sorted` chama a `key`
+  em todo elemento. Falhar alto, não ignorar o intruso (`tech.md`, decisão 6).
+- **Mensagem de erro carrega o valor recebido** nas duas funções: `{seconds!r}`
+  em `frame_name` e `{path.name}` em `frame_seconds` (Req. 8.4). O texto
+  `Invalid sampled frame name: ...` é o mesmo que `ocr_batch.py:16` usa hoje,
+  para que a 6.5 seja remoção pura, sem mudança de mensagem.
+
+#### 2. Contrato exercido manualmente
+
+```
+$ .venv/Scripts/python -I -c "...ida-e-volta, ordenação e falhas..."
+frame_*.png
+0       frame_0000.0s.png    0.0      True
+10      frame_0010.0s.png    10.0     True
+10.0    frame_0010.0s.png    10.0     True
+9999.9  frame_9999.9s.png    9999.9   True
+10000.0 frame_10000.0s.png   10000.0  True
+
+['frame_9999.9s.png', 'frame_10000.0s.png']
+
+ValueError: Frame timestamp must be finite and non-negative: -1.0
+ValueError: Frame timestamp must be finite and non-negative: nan
+ValueError: Frame timestamp must be finite and non-negative: inf
+ValueError: Frame timestamp must be finite and non-negative: -inf
+
+ValueError: Invalid sampled frame name: frame_1.0s.png
+ValueError: Invalid sampled frame name: x_frame_0010.0s.png
+ValueError: Invalid sampled frame name: frame_0010.00s.png
+ValueError: Invalid sampled frame name: frame_0010.0s.png.bak
+ValueError: Invalid sampled frame name: frame_0010.0s.png\n
+
+propagated: Invalid sampled frame name: intruder.png
+```
+
+A linha da lista é a que importa para o Req. 8.5: a entrada estava
+`[frame_10000.0s.png, frame_9999.9s.png]` e saiu com `9999.9` **primeiro** —
+ordenação numérica, não lexicográfica. É o caso que a 6.3 fixa em teste.
+
+#### 3. Verificações
+
+```
+$ .venv/Scripts/python -m pytest
+10 passed in 0.09s
+
+$ .venv/Scripts/python -m ruff check src/market_analyzer/ingestion/frame_naming.py
+All checks passed!
+
+$ .venv/Scripts/python -m ruff check .
+Found 15 errors.                     → as mesmas 15 UP032 de antes da tarefa
+
+$ grep -c "\.format(" src/market_analyzer/ingestion/frame_naming.py
+0
+```
+
+**10 verdes, nenhum novo e nenhum perdido** — era o esperado: o módulo ainda
+não tem teste próprio (6.3) nem consumidor (6.5/6.6). O importante é a
+ausência de regressão e o fato de o novo arquivo **não acrescentar nenhuma
+`UP032`** ao placar de 15 que E5 herdou da 6.1.
+
+Regra de dependência (Req. 8.6) conferida por AST, não a olho:
+
+```
+$ ... ast.walk sobre o módulo
+['collections.abc', 'pathlib', 're', 'typing']
+stdlib? True
+```
+
+Nenhum import de `domain`, de outra camada ou de terceiro. O módulo fica em
+`ingestion`, que é onde escritor e leitor vivem, sem que nada passe a importar
+para cima.
+
+#### 4. Divergências em relação ao previsto
+
+**D-1 — `Iterable` vem de `collections.abc`, não de `typing`.** `tasks.md` 6.2
+e o `design.md` §6.1 dizem "importa apenas `pathlib`, `re` e `typing`".
+`typing.Iterable` é alias depreciado desde o PEP 585, e `tech.md` manda usar
+hints modernos, "sem `Optional`/`List` de `typing`" — a mesma regra, aplicada
+ao mesmo caso. `collections.abc` é biblioteca padrão, então a restrição que
+está em jogo ("apenas biblioteca padrão, nada de `domain`, nada de terceiros")
+continua satisfeita, e a prova por AST acima é a verificação. `Final`
+permanece vindo de `typing`, que é seu único lar.
+
+**D-2 — a finitude é checada por comparação, sem importar `math`.** O design
+pede `ValueError` para "negativo ou não finito" mas não diz como.
+`math.isfinite` resolveria ao custo de um quinto import;
+`not 0.0 <= seconds < _INFINITY` rejeita negativo, `+inf`, `-inf` e `NaN` de
+uma vez — este último porque toda comparação com `NaN` é falsa. Fica o
+comentário no código, já que o mecanismo do `NaN` não é óbvio na leitura.
+
+**D-3 — `fullmatch()` em vez de `match()`, com o padrão do design intacto.** O
+padrão é literalmente o `^frame_(\d{4,}\.\d)s\.png$` especificado. Só que `$`
+casa também **antes de um `\n` final**, então `match()` aceitaria
+`"frame_0010.0s.png\n"`. Com `fullmatch()` a string inteira precisa ser
+consumida e esse nome é rejeitado — é o penúltimo caso da seção 2. A âncora
+redundante foi mantida por ser o texto que o design registra.
+
+**D-4 — numeração no cabeçalho do grupo 6 de `tasks.md` está defasada.** O
+parágrafo introdutório (`tasks.md:316-319`) diz "`video_sampler.py` só é
+tocado na tarefa 6.5" e "`ruff check --fix` só roda na tarefa 6.7". A lista
+real do grupo traz `video_sampler` em **6.6** e `ruff check --fix` em **6.8**,
+que é também o que o `spec.json` registra ("corrigir tasks.md 2.4 e 6.8") e o
+que a entrada da 6.1 deste diário usa. O cabeçalho ficou com a numeração
+anterior à inserção de uma tarefa no grupo. Nada do conteúdo muda — as duas
+proibições valem como escritas —, mas a correção dos dois números cabe na 6.8
+ou em E8, junto com os outros acertos de documento. **Não corrigido aqui**:
+esta tarefa não tem mandato sobre `tasks.md` além do próprio checkbox.
+
+#### 5. Árvore de trabalho
+
+```
+$ git status --porcelain
+ M .sdd/specs/fundacao-projeto/impl-log.md
+ M .sdd/specs/fundacao-projeto/tasks.md
+?? src/market_analyzer/ingestion/frame_naming.py
+```
+
+Um arquivo novo, mais o diário e o checkbox. Nenhum arquivo de código
+existente modificado, como a tarefa exige.
+
+#### Sem commit
+
+Deixado para a revisão humana, junto com a baixa documental da 6.1 que ainda
+não foi commitada. O par natural é 6.2 + 6.3 no mesmo commit — contrato e
+teste entrando juntos, com os 10 verdes virando ~15 lá.
+
+#### Veredito
+
+**6.2 concluída.** A definição única do nome de frame existe, importa só
+biblioteca padrão e nenhum consumidor foi tocado. Próxima tarefa: **6.3 —
+`tests/test_frame_naming.py`, que precisa passar antes de qualquer consumidor
+mudar**.

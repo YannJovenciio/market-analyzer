@@ -318,7 +318,7 @@ arquivos produz um diff ilegível e atrapalha a detecção de renomeação de E3
 (Req. 10.3), e `ruff check --fix` só roda na tarefa 6.7 — aplicá-lo antes
 converteria o template-contrato em f-string inline e desfaria a extração.
 
-- [ ] **6.1 Confirmar a pré-condição de entrada em E5**
+- [x] **6.1 Confirmar a pré-condição de entrada em E5**
   - O portão P1 (tarefa 2.4) está verde.
   - `pytest tests/test_video_sampler.py -v` → o módulo **coleta e executa**
     seus casos, e eles passam. Enquanto isso não for verdade, nenhuma tarefa
@@ -326,7 +326,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
     alterado.
   - _Requisitos: 10.1, 10.2, 10.3_
 
-- [ ] **6.2 Criar `src/market_analyzer/ingestion/frame_naming.py`**
+- [x] **6.2 Criar `src/market_analyzer/ingestion/frame_naming.py`**
   - Única definição do formato, com `FRAME_GLOB: Final[str] = "frame_*.png"`,
     `frame_name(seconds: float) -> str`, `frame_seconds(path: Path) -> float` e
     `sort_frames(paths: Iterable[Path]) -> list[Path]`.
