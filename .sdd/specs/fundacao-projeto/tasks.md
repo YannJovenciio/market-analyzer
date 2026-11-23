@@ -526,7 +526,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
 As três atualizações de documento abaixo tocam arquivos distintos e não
 dependem umas das outras.
 
-- [ ] **9.1 (P) Atualizar `validacao-inicial.md`**
+- [x] **9.1 (P) Atualizar `validacao-inicial.md`**
   - Marcar V-04, V-13 a V-21 e V-24 como resolvidos no registro de alterações.
   - **Preservar** os caminhos `o/` e `src/data/` que são evidência de achado
     (V-06, V-16, V-17), acrescentando a cada um a localização atual ao lado.

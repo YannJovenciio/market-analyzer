@@ -102,7 +102,7 @@ de OCR possível. Qualquer mudança no pré-processamento é um tiro no escuro.
 padrão. Isso amarra o projeto a uma resolução, um tema de UI e um layout de
 janela específicos — nenhum deles documentado.
 
-#### 🟡 V-04 · Atalho `.lnk` versionado
+#### ✅ V-04 · Atalho `.lnk` versionado (resolvido — fundacao-projeto E4)
 
 Um atalho do Windows apontando para uma pasta temporária foi commitado.
 Não é portável, não resolve e não deveria estar no git.
@@ -209,19 +209,19 @@ mercados de jogo apenas a venda é taxada.
 
 ### Grupo D — Estrutura e ambiente
 
-#### 🔴 V-13 · Ambiente não instalado
+#### ✅ V-13 · Ambiente não instalado (resolvido — fundacao-projeto E1)
 
 `pytesseract`, `imageio_ffmpeg` e o **binário do Tesseract** estão ausentes.
 O Tesseract é um programa externo que o `pip` não instala — e o README não
 menciona esse pré-requisito.
 
-#### 🟡 V-14 · A pasta `o/`
+#### ✅ V-14 · A pasta `o/` (resolvido — fundacao-projeto E0)
 
 O repositório git está em `market-analyzer/`, mas todo o conteúdo está em
 `market-analyzer/o/`. Parece erro de digitação em um comando. Não há razão
 para esse nível a mais.
 
-#### 🟡 V-15 · README desatualizado em três pontos
+#### ✅ V-15 · README desatualizado em três pontos (resolvido — fundacao-projeto E7)
 
 | Afirma | Realidade |
 |---|---|
@@ -229,14 +229,14 @@ para esse nível a mais.
 | testes em `src/tests` | estão em `o/tests` |
 | "não depende de um repositório Git" | já tem git, 1 commit |
 
-#### 🟡 V-16 · Dados misturados com código
+#### ✅ V-16 · Dados misturados com código (resolvido — fundacao-projeto E3)
 
 `initial_data.csv` *(hoje em `data/reference/initial_data.csv`)* está
 **dentro do pacote Python** (`src/market_analyzer/`), e `src/data/` *(hoje em
 `data/` na raiz)* está dentro da pasta de distribuição do setuptools
 (`where = ["src"]`). Dados não pertencem a `src/`.
 
-#### 🟡 V-17 · `.gitignore` não faz o que pretende
+#### ✅ V-17 · `.gitignore` não faz o que pretende (resolvido — fundacao-projeto E3)
 
 As regras `data/raw/` e `data/processed/` contêm barra no meio, então o git as
 ancora na pasta do próprio `.gitignore` → `o/data/...` *(hoje em `data/` na
@@ -244,21 +244,21 @@ raiz)*. O caminho real é `o/src/data/processed/` *(hoje em
 `data/reference/`)*. Por isso `ocr_samples.csv` foi versionado apesar da
 regra existir.
 
-#### 🟡 V-18 · `.sdd/` não existe
+#### ✅ V-18 · `.sdd/` não existe (resolvido — SDD inicializado)
 
 O `CLAUDE.md` define o fluxo Spec-Driven (steering → requirements → design →
 tasks → implementação), mas ele nunca foi inicializado neste projeto.
 
-#### 🔵 V-19 · `market_analyser.py` é dívida sem motivo
+#### ✅ V-19 · `market_analyser.py` é dívida sem motivo (resolvido — fundacao-projeto E4)
 
 Shim de compatibilidade com a grafia britânica, num projeto com **1 commit**.
 Não há histórico para preservar.
 
-#### 🔵 V-20 · Sem ferramentas de desenvolvimento
+#### ✅ V-20 · Sem ferramentas de desenvolvimento (resolvido — fundacao-projeto E1)
 
 Não há `[project.optional-dependencies]`, pytest, linter, formatador nem CI.
 
-#### 🔵 V-21 · Acentos quebram no console
+#### ✅ V-21 · Acentos quebram no console (resolvido — fundacao-projeto E6)
 
 A saída do CLI sai como `Algod?o de isolamento ac?stico` no terminal do
 Windows (cp1252).
@@ -268,7 +268,7 @@ Windows (cp1252).
 Para pegar 1 frame a cada 10 s, percorre todos os frames sequencialmente e
 carrega cada um na memória. Tolerável nesta escala, ineficiente em volume.
 
-#### 🟡 V-24 · Sem `.gitattributes`, quebras de linha não normalizadas
+#### ✅ V-24 · Sem `.gitattributes`, quebras de linha não normalizadas (resolvido — fundacao-projeto E2)
 
 Descoberto em 18/11/2026, ao simular o commit do achatamento. O git avisou em
 7 arquivos:
@@ -322,9 +322,9 @@ explicitamente quando chegar a hora, não herdada por inércia.
 
 | # | ID | Achado | Sev. | Bloqueado por |
 |---|---|---|---|---|
-| 1 | V-13 | Ambiente não instalado | 🔴 | — |
-| 2 | V-14, 15, 16, 17 | Estrutura: pasta `o/`, README, dados em `src/`, gitignore | 🟡 | — |
-| 3 | V-18 | Inicializar SDD | 🟡 | — |
+| 1 | ~~V-13~~ | ~~Ambiente não instalado~~ | ✅ | — |
+| 2 | ~~V-14, 15, 16, 17~~ | ~~Estrutura: pasta `o/`, README, dados em `src/`, gitignore~~ | ✅ | — |
+| 3 | ~~V-18~~ | ~~Inicializar SDD~~ | ✅ | — |
 | 4 | V-23 | ~~Definir escopo (observador × executor)~~ **decidido: 2 fases** | ✅ | — |
 | 5 | V-01 | Gravar material novo | 🔴 | ação humana |
 | 6 | V-02 | Criar fixtures rotuladas | 🔴 | V-01 |
@@ -332,8 +332,9 @@ explicitamente quando chegar a hora, não herdada por inércia.
 | 8 | V-10 | Expandir o modelo de domínio | 🔴 | V-01 |
 | 9 | V-11 | Percentis e volatilidade | 🟡 | V-10 |
 | 10 | V-09, 12 | Refazer o simulador | 🔴 | V-10 |
-| 11 | V-08, 20 | Testes e ferramental | 🟡 | — |
-| 12 | V-03, 04, 05, 19, 21, 22 | Ajustes menores | 🔵 | — |
+| 11 | V-08; ~~V-20~~ | Testes (pendente); ~~ferramental~~ | 🟡 | — |
+| 12 | V-03, 05, 22; ~~V-04, 19, 21~~ | V-03, 05, 22 pendentes; ~~V-04, 19, 21 resolvidos~~ | 🔵 | — |
+| 13 | ~~V-24~~ | ~~Sem `.gitattributes`~~ | ✅ | — |
 
 **Trabalho que não depende das gravações:** itens 1, 2, 3, 11 e boa parte do 12.
 Pode começar hoje.
@@ -439,6 +440,7 @@ estiver fechada e o material bruto existir.
 | 18/11/2026 | Requisitos de `fundacao-projeto` gerados e aprovados — 11 requisitos, 74 critérios EARS. Cinco pontos de decisão resolvidos. |
 | 18/11/2026 | Design de `fundacao-projeto` gerado e aprovado — 9 decisões, sequência E0–E8 com portões. A-2 (flexibilizar Req. 2.7 para preservar evidência) e A-3 (`data/reference/` no steering) aprovados; A-7 (helper de *skip*) adiado para `ocr-confiavel`. |
 | 18/11/2026 | Tarefas de `fundacao-projeto` geradas e aprovadas — 39 tarefas, 8 portões. Spec pronta para implementação. |
+| 23/11/2026 | **E8 (task 9.1) — Baixa de achados resolvidos por `fundacao-projeto`:** V-04 (atalho `.lnk` removido — E4), V-13 (ambiente instalado — E1), V-14 (pasta `o/` achatada — E0), V-15 (README reescrito — E7), V-16 (dados movidos para `data/reference/` — E3), V-17 (`.gitignore` reescrito — E3), V-18 (`.sdd/` inicializado), V-19 (`market_analyser.py` removido — E4), V-20 (ferramental instalado — E1), V-21 (encoding corrigido — E6), V-24 (`.gitattributes` criado — E2). Caminhos-evidência de V-06, V-16 e V-17 preservados com localização atual (anotados na tarefa 4.4). |
 | 18/11/2026 | **Correção verificada:** a auditoria do Req. 3.7 exige `git check-ignore --no-index`. Sem a flag, o git não reporta arquivo já rastreado como ignorado e o portão passaria sempre, sem provar nada — justamente o caso do `ocr_samples.csv`, que originou o requisito. |
-| 18/11/2026 | **Achatamento executado manualmente** pelo dono do projeto, fora do git. Conteúdo de `o/` movido para a raiz; `o/` removido. Preservação de histórico a verificar após o commit. |
+| 18/11/2026 | **Achatamento executado manualmente** pelo dono do projeto, fora do git. Conteúdo de `o/` movido para a raiz; `o/` removido. **Preservação de histórico verificada na tarefa 1.1:** `git log --follow -- README.md` alcança `35fdcc9`; todas as 24 mudanças de `47d5603` são renomeações (`R`), satisfazendo o critério 10.4 no efeito. |
 | 18/11/2026 | **V-24 adicionado:** sem `.gitattributes`, quebras de linha não normalizadas. Descoberto ao simular o commit. Entra no escopo de `fundacao-projeto`. |
