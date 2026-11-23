@@ -1,9 +1,11 @@
 import argparse
 from pathlib import Path
 
-import imageio_ffmpeg
 import numpy as np
 from PIL import Image
+
+from market_analyzer.ingestion.dependencies import require_imageio_ffmpeg
+from market_analyzer.ingestion.frame_naming import frame_name
 
 
 def sample_video(
@@ -15,8 +17,9 @@ def sample_video(
     if interval_seconds <= 0:
         raise ValueError("interval_seconds must be greater than zero.")
     if not input_path.exists():
-        raise FileNotFoundError("Video not found: {}".format(input_path))
+        raise FileNotFoundError(f"Video not found: {input_path}")
 
+    imageio_ffmpeg = require_imageio_ffmpeg()
     output_dir.mkdir(parents=True, exist_ok=True)
     frames: list[Path] = []
     reader = imageio_ffmpeg.read_frames(str(input_path), pix_fmt="rgb24")
@@ -37,7 +40,7 @@ def sample_video(
                 frame = np.frombuffer(raw_frame, dtype=np.uint8)
                 frame = frame.reshape((height, width, 3))
                 timestamp = frame_number / fps
-                output_path = output_dir / "frame_{:06.1f}s.png".format(timestamp)
+                output_path = output_dir / frame_name(timestamp)
                 Image.fromarray(frame).save(output_path)
                 frames.append(output_path)
                 next_frame += interval_frames
@@ -71,7 +74,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = build_parser().parse_args()
     frames = sample_video(args.input, args.output, args.interval)
-    print("Saved {} frames to {}".format(len(frames), args.output))
+    print(f"Saved {len(frames)} frames to {args.output}")
 
 
 if __name__ == "__main__":

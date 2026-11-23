@@ -1,20 +1,10 @@
 import argparse
 import csv
-import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from market_analyzer.ingestion.frame_naming import FRAME_GLOB, frame_seconds, sort_frames
 from market_analyzer.ingestion.price_ocr import read_price
-
-
-FRAME_TIMESTAMP = re.compile(r"frame_(\d+(?:\.\d+)?)s\.png$")
-
-
-def frame_seconds(path: Path) -> float:
-    match = FRAME_TIMESTAMP.match(path.name)
-    if match is None:
-        raise ValueError("Invalid sampled frame name: {}".format(path.name))
-    return float(match.group(1))
 
 
 def process_frames(
@@ -25,9 +15,9 @@ def process_frames(
     recorded_at: datetime,
     region: tuple[int, int, int, int],
 ) -> int:
-    frames = sorted(frames_dir.glob("frame_*.png"), key=frame_seconds)
+    frames = sort_frames(frames_dir.glob(FRAME_GLOB))
     if not frames:
-        raise FileNotFoundError("No sampled frames found in {}".format(frames_dir))
+        raise FileNotFoundError(f"No sampled frames found in {frames_dir}")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8", newline="") as file:
@@ -43,7 +33,7 @@ def process_frames(
                 price = read_price(frame, region)
             except (RuntimeError, ValueError) as error:
                 raise RuntimeError(
-                    "OCR failed for {}: {}".format(frame.name, error)
+                    f"OCR failed for {frame.name}: {error}"
                 ) from error
             writer.writerow(
                 {
@@ -51,7 +41,7 @@ def process_frames(
                     "item": item,
                     "preco_medio": price,
                     "origem_video": source,
-                    "observacao": "OCR sample at {:.1f}s".format(seconds),
+                    "observacao": f"OCR sample at {seconds:.1f}s",
                 }
             )
     return len(frames)
@@ -91,7 +81,7 @@ def main() -> None:
         args.recorded_at,
         tuple(args.region),
     )
-    print("Wrote {} OCR samples to {}".format(count, args.output))
+    print(f"Wrote {count} OCR samples to {args.output}")
 
 
 if __name__ == "__main__":

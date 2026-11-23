@@ -7,7 +7,7 @@ from market_analyzer.domain.models import MarketSample
 
 def load_samples(path: Path) -> list[MarketSample]:
     if not path.exists():
-        raise FileNotFoundError("CSV not found: {}".format(path))
+        raise FileNotFoundError(f"CSV not found: {path}")
 
     samples: list[MarketSample] = []
     with path.open("r", encoding="utf-8-sig", newline="") as file:
@@ -15,9 +15,8 @@ def load_samples(path: Path) -> list[MarketSample]:
         required = {"timestamp", "item", "preco_medio"}
         missing = required.difference(reader.fieldnames or [])
         if missing:
-            raise ValueError(
-                "Missing CSV columns: {}".format(", ".join(sorted(missing)))
-            )
+            missing_list = ", ".join(sorted(missing))
+            raise ValueError(f"Missing CSV columns: {missing_list}")
 
         for line_number, row in enumerate(reader, start=2):
             try:
@@ -34,7 +33,7 @@ def load_samples(path: Path) -> list[MarketSample]:
                 )
             except (TypeError, ValueError) as error:
                 raise ValueError(
-                    "Invalid CSV row {}: {}".format(line_number, error)
+                    f"Invalid CSV row {line_number}: {error}"
                 ) from error
 
     if not samples:

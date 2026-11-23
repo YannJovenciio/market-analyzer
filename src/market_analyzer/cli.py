@@ -45,16 +45,16 @@ def main() -> None:
         fee_rate=args.fee_rate,
     )
 
-    print("Item: {}".format(samples[0].item_id))
-    print("Samples: {}".format(stats["count"]))
-    print("Minimum: {}".format(stats["minimum"]))
-    print("Maximum: {}".format(stats["maximum"]))
-    print("Mean: {:.2f}".format(stats["mean"]))
-    print("Median: {:.2f}".format(stats["median"]))
-    print("Simulated trades: {}".format(len(trades)))
-    print("Simulated profit: {:.2f}".format(sum(trade.profit for trade in trades)))
+    print(f"Item: {samples[0].item_id}")
+    print(f"Samples: {stats['count']}")
+    print(f"Minimum: {stats['minimum']}")
+    print(f"Maximum: {stats['maximum']}")
+    print(f"Mean: {stats['mean']:.2f}")
+    print(f"Median: {stats['median']:.2f}")
+    print(f"Simulated trades: {len(trades)}")
+    print(f"Simulated profit: {sum(trade.profit for trade in trades):.2f}")
     if open_position is not None:
-        print("Open position: {}".format(open_position.average_price))
+        print(f"Open position: {open_position.average_price}")
 
 
 if __name__ == "__main__":

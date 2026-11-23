@@ -341,7 +341,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
     `domain`, nada de terceiros. Identificadores e docstrings em inglês.
   - _Requisitos: 7.5, 8.1, 8.6_
 
-- [ ] **6.3 Criar `tests/test_frame_naming.py` e vê-lo passar antes de mexer em consumidor**
+- [x] **6.3 Criar `tests/test_frame_naming.py` e vê-lo passar antes de mexer em consumidor**
   - Ida-e-volta `frame_seconds(Path(frame_name(t))) == float(f"{t:.1f}")` para
     `t` em 0, 10, 9999.9 e 10000.0.
   - Formato exato: `frame_name(10.0) == "frame_0010.0s.png"`.
@@ -354,7 +354,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
   - `pytest` → os casos novos passam **antes** de qualquer consumidor mudar.
   - _Requisitos: 5.7, 8.3, 8.4, 8.5_
 
-- [ ] **6.4 Criar `src/market_analyzer/ingestion/dependencies.py`**
+- [x] **6.4 Criar `src/market_analyzer/ingestion/dependencies.py`**
   - `require_pytesseract() -> ModuleType` e
     `require_imageio_ffmpeg() -> ModuleType`: importam **dentro da função** e,
     em falha, levantam `RuntimeError` encadeado (`raise ... from error`)
@@ -368,7 +368,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
     `TesseractNotFoundError`, no ponto onde a falha realmente ocorre.
   - _Requisitos: 4.4, 4.5_
 
-- [ ] **6.5 Reescrever `ocr_batch.py` (leitor) sobre `frame_naming`**
+- [x] **6.5 Reescrever `ocr_batch.py` (leitor) sobre `frame_naming`**
   - Apagar a constante `FRAME_TIMESTAMP` e o `frame_seconds()` local.
   - `glob("frame_*.png")` → `glob(FRAME_GLOB)`; `sorted(..., key=frame_seconds)`
     → `sort_frames(...)`.
@@ -379,7 +379,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
   - `pytest` → verde.
   - _Requisitos: 7.1, 8.2, 8.5_
 
-- [ ] **6.6 Reescrever `video_sampler.py` (escritor) — só aqui, e já com rede de teste**
+- [x] **6.6 Reescrever `video_sampler.py` (escritor) — só aqui, e já com rede de teste**
   - `import imageio_ffmpeg` do topo → `require_imageio_ffmpeg()` dentro de
     `sample_video()`.
   - Nome do frame via `frame_name()`, removendo o literal do formato.
@@ -388,7 +388,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
   - `pytest` → verde, **incluindo** os casos de `test_video_sampler.py`.
   - _Requisitos: 4.5, 5.1, 7.1, 8.2_
 
-- [ ] **6.7 Fazer `price_ocr.py` usar `dependencies`**
+- [x] **6.7 Fazer `price_ocr.py` usar `dependencies`**
   - `import pytesseract` inline → `require_pytesseract()`.
   - A mensagem do Tesseract ausente passa a vir de
     `TESSERACT_NOT_FOUND_MESSAGE`, encadeada sobre
@@ -398,7 +398,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
   - `pytest` → verde.
   - _Requisitos: 4.4, 4.5, 7.1_
 
-- [ ] **6.8 Converter os `.format()` restantes, só agora com `ruff check --fix`**
+- [x] **6.8 Converter os `.format()` restantes, só agora com `ruff check --fix`**
   - Alvos restantes: `csv_loader.py` (3) e `cli.py` (9).
   - `ruff check --fix .` — **esta tarefa não pode ser antecipada**: rodada antes
     da tarefa 6.6, a ferramenta transformaria o template-contrato em f-string
@@ -426,7 +426,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
     já que ambas são dependências obrigatórias do projeto.
   - _Requisitos: 4.5_
 
-- [ ] **6.10 Portão P4 — linter limpo, contrato único e comportamento inalterado**
+- [x] **6.10 Portão P4 — linter limpo, contrato único e comportamento inalterado**
   - `ruff check .` → **nenhuma violação**.
   - Busca por `.format(` sob `src/` → **zero ocorrências**.
   - Busca por `# noqa` em todo o repositório → **zero ocorrências**.

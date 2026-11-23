@@ -4,6 +4,11 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
+from market_analyzer.ingestion.dependencies import (
+    TESSERACT_NOT_FOUND_MESSAGE,
+    require_pytesseract,
+)
+
 
 PRICE_PATTERN = re.compile(r"\b\d{1,3}(?:[.,]\d{3})+\b|\b\d{6,9}\b")
 
@@ -14,7 +19,7 @@ def parse_price(text: str) -> int:
     normalized = re.sub(r"(?<=\d)\s+(?=\d)", "", normalized)
     match = PRICE_PATTERN.search(normalized)
     if match is None:
-        raise ValueError("No price found in OCR text: {!r}".format(text))
+        raise ValueError(f"No price found in OCR text: {text!r}")
     return int(match.group(0).replace(".", ""))
 
 
@@ -40,13 +45,7 @@ def read_price(
     image_path: Path,
     region: tuple[int, int, int, int],
 ) -> int:
-    try:
-        import pytesseract
-    except ImportError as error:
-        raise RuntimeError(
-            "pytesseract is not installed. Run: python -m pip install -e ."
-        ) from error
-
+    pytesseract = require_pytesseract()
     try:
         image = Image.open(image_path)
         prepared = prepare_price_region(image, *region)
@@ -55,10 +54,7 @@ def read_price(
             config="--psm 7 -c tessedit_char_whitelist=0123456789.,",
         )
     except pytesseract.TesseractNotFoundError as error:
-        raise RuntimeError(
-            "Tesseract OCR executable was not found. Install Tesseract and "
-            "configure its executable in PATH."
-        ) from error
+        raise RuntimeError(TESSERACT_NOT_FOUND_MESSAGE) from error
     return parse_price(text)
 
 
