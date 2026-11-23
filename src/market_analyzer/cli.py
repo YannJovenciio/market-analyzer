@@ -1,9 +1,22 @@
 import argparse
+import sys
+from collections.abc import Iterable
 from pathlib import Path
+from typing import TextIO
 
 from market_analyzer.analysis.statistics import summary
 from market_analyzer.backtesting.simulator import run
 from market_analyzer.ingestion.csv_loader import load_samples
+
+
+def configure_output_encoding(streams: Iterable[TextIO] | None = None) -> None:
+    """Force UTF-8 on the process output streams; no-op when unsupported."""
+    if streams is None:
+        streams = (sys.stdout, sys.stderr)
+    for stream in streams:
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="backslashreplace")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -35,6 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
+    configure_output_encoding()
     args = build_parser().parse_args()
     samples = load_samples(args.input)
     stats = summary(samples)

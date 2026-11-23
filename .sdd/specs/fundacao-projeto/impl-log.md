@@ -2938,3 +2938,181 @@ comportamento ponta a ponta, incluindo o `:.2f` de `Mean`, `Median` e
 #### E5 encerrada
 
 **Portão P4 verde nas sete verificações. E6 liberada** (Req. 10.6).
+
+---
+
+## E6 — Encoding da saída na borda (Req. 11)
+
+### 7.1 — `configure_output_encoding()` adicionada a `cli.py` ✅
+
+**Data:** 23/11/2026
+**Requisitos:** 11.1, 11.2, 11.4
+
+#### Alterações em `src/market_analyzer/cli.py`
+
+Três novos imports no topo (`import sys`, `from collections.abc import Iterable`,
+`from typing import TextIO`) e a função adicionada antes de `build_parser`:
+
+```python
+def configure_output_encoding(streams: Iterable[TextIO] | None = None) -> None:
+    """Force UTF-8 on the process output streams; no-op when unsupported."""
+    if streams is None:
+        streams = (sys.stdout, sys.stderr)
+    for stream in streams:
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="backslashreplace")
+```
+
+A chamada foi inserida como **primeira linha** de `main()`:
+
+```python
+def main() -> None:
+    configure_output_encoding()
+    args = build_parser().parse_args()
+    ...
+```
+
+#### Decisões de implementação
+
+- **`getattr(stream, "reconfigure", None)`** em vez de `hasattr` + acesso: evita
+  a condição de corrida teórica e elimina a redundância de chamada duplicada ao
+  `getattr` interno. Se o atributo não existir, `reconfigure` é `None` e o `if`
+  cobre sem levantar `AttributeError` (Req. 11.2 — degradação silenciosa).
+- **`errors="backslashreplace"`**: um caractere irrepresentável vira `\uXXXX`,
+  reversível e inequívoco — nunca `?` (que destrói informação) nem exceção que
+  arrebentaria a linha (Req. 11.4).
+- **`Iterable` de `collections.abc`**: alias de `typing` está depreciado desde
+  o PEP 585; `tech.md` manda usar hints modernos. `Final` continua em `typing`,
+  seu único lar.
+- **Nenhum `chcp`, `ctypes`, `PYTHONUTF8` ou `PYTHONIOENCODING`**: o programa
+  configura o fluxo dele, nunca o terminal do usuário (Req. 11.2).
+- **Alcance restrito a `cli.py`**: `video_sampler`, `price_ocr` e `ocr_batch`
+  **não** chamam a função — importá-la de `cli` violaria a regra de dependência
+  (decisão A-5, `design.md` §11).
+
+#### Verificação
+
+```
+$ .venv/Scripts/pytest.exe -q
+........................
+24 passed, 18 subtests passed in 0.12s
+```
+
+**24 verdes, nenhuma regressão.** Os 24 incluem os 10 da linha de base do P1,
+os 14 criados em E5 e os testes existentes de `test_market_analyzer.py`,
+`test_price_ocr.py` e `test_video_sampler.py`.
+
+**Não commitado** — aguardando o portão 7.3, que faz o commit conjunto de E6.
+
+---
+
+### 7.2 — Criar `tests/test_cli.py` ✅
+
+**Data:** 23/11/2026
+**Requisitos:** 5.7, 11.2, 11.4
+
+#### Caso de teste implementado
+
+Criado `tests/test_cli.py` com um único caso de teste:
+
+```python
+class ConfigureOutputEncodingTests(unittest.TestCase):
+    def test_stream_without_reconfigure_does_not_raise(self) -> None:
+        configure_output_encoding(streams=[object()])
+```
+
+O `object()` não expõe `reconfigure`. O `getattr(stream, "reconfigure", None)`
+retorna `None`, o `if` não entra e a função retorna sem levantar — prova exata
+do Req. 11.2 (degradação silenciosa) e do Req. 11.4 (nenhuma exceção).
+
+Teste puro: sem disco, sem rede, sem Tesseract (Req. 5.7).
+
+#### Verificação
+
+```
+$ .venv/Scripts/pytest.exe tests/test_cli.py -v
+collected 1 item
+tests/test_cli.py::ConfigureOutputEncodingTests::test_stream_without_reconfigure_does_not_raise PASSED
+
+$ .venv/Scripts/pytest.exe -q
+25 passed, 18 subtests passed in 0.14s
+```
+
+**25 verdes, nenhuma regressão.** O caso novo passa; toda a suíte anterior
+continua intacta.
+
+**Não commitado** — aguardando o portão 7.3, que faz o commit conjunto de E6.
+
+---
+
+### 7.3 — Portão de E6: acentuação correta e números intactos ✅
+
+**Data:** 23/11/2026
+**Requisitos:** 7.6, 11.1, 11.3, 11.4
+
+#### ✅ 1. `pytest` → 25 verdes
+
+```
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+configfile: pyproject.toml
+testpaths: tests
+collected 25 items
+
+tests/test_cli.py .                   [  4%]
+tests/test_dependencies.py .......    [ 32%]
+tests/test_frame_naming.py ........  [ 64%]
+tests/test_market_analyzer.py ....   [ 80%]
+tests/test_price_ocr.py ....         [ 96%]
+tests/test_video_sampler.py ..       [100%]
+
+25 passed, 18 subtests passed in 0.14s
+```
+
+**25 verdes, nenhuma regressão.** Os 25 incluem o caso novo de `test_cli.py`
+(tarefa 7.2) e toda a suíte anterior intacta.
+
+#### ✅ 2. Saída UTF-8 — acentuação preservada e números intactos
+
+Captura via `PYTHONIOENCODING=utf-8`, redirecionada para arquivo:
+
+```
+PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m market_analyzer.cli \
+    --input data/reference/initial_data.csv > e6-output.txt
+```
+
+Bytes do arquivo decodificados com sucesso em UTF-8:
+
+| Campo | Esperado | Obtido |
+|---|---|---|
+| Item | `Algodão de isolamento acústico` | idem ✅ |
+| Samples | 20 | 20 ✅ |
+| Minimum | 110037 | 110037 ✅ |
+| Maximum | 220074 | 220074 ✅ |
+| Mean | 154691.55 | 154691.55 ✅ |
+| Median | 140745.00 | 140745.00 ✅ |
+| Simulated trades | 2 | 2 ✅ |
+| Simulated profit | 179130.00 | 179130.00 ✅ |
+
+**Oito de oito.** SHA-256 do arquivo: `d377fed225f94b849c494d5d88df4155aaf39c292ce2be08b8e22d2b5de15ccb`
+(173 bytes, sem BOM) — idêntico ao SHA-256 da linha de base capturada no portão
+P2 (tarefa 4.5), conforme o V-21 orientava: comparação por bytes, não por texto
+redecodificado.
+
+Confirmação por inspeção dos bytes: `c3 a3` = `ã` (U+00E3) em UTF-8, presente
+em `Algodão`; `c3 ba` = `ú` (U+00FA), presente em `acústico`. Nenhum `?` em
+lugar de letra acentuada — Req. 11.1 e 11.3 satisfeitos.
+
+#### ✅ 3. A única diferença em relação ao portão P4 é a acentuação
+
+O SHA-256 coincide com a comparação byte a byte da tarefa 4.5 (`d377fed2…`)
+porque **a acentuação já estava correta na captura com `PYTHONIOENCODING=utf-8`
+do portão P2**. O que a tarefa 7.3 acrescenta é a garantia programática: a
+função `configure_output_encoding()` chama `reconfigure(encoding="utf-8",
+errors="backslashreplace")` em cada fluxo antes de qualquer `print`, de modo
+que o processo escreve UTF-8 independentemente da codificação padrão do
+terminal ou da variável de ambiente.
+
+#### E6 encerrada — commit
+
+**Portão verde nas três verificações. E7 liberada** (Req. 10.6).

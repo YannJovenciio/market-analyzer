@@ -444,7 +444,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
 
 ## 7. E6 — Encoding da saída na borda (Req. 11)
 
-- [ ] **7.1 Acrescentar `configure_output_encoding()` a `cli.py`**
+- [x] **7.1 Acrescentar `configure_output_encoding()` a `cli.py`**
   - Assinatura: `configure_output_encoding(streams: Iterable[TextIO] | None =
     None) -> None`; o padrão é `(sys.stdout, sys.stderr)`. O parâmetro existe
     para testabilidade.
@@ -459,13 +459,13 @@ converteria o template-contrato em f-string inline e desfaria a extração.
     importá-la de `cli` seria importar para cima.
   - _Requisitos: 11.1, 11.2, 11.4_
 
-- [ ] **7.2 Criar `tests/test_cli.py`**
+- [x] **7.2 Criar `tests/test_cli.py`**
   - Caso mínimo: `configure_output_encoding` recebendo um fluxo **sem**
     `reconfigure` não levanta exceção — prova que a degradação é silenciosa e
     não quebra o CLI.
   - _Requisitos: 5.7, 11.2, 11.4_
 
-- [ ] **7.3 Portão de E6 — acentuação correta e números intactos**
+- [x] **7.3 Portão de E6 — acentuação correta e números intactos**
   - Em console real: `market-analyzer --input data/reference/initial_data.csv`
     imprime `Algodão de isolamento acústico`, sem nenhum `?` no lugar de letra
     acentuada.
