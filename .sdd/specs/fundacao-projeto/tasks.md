@@ -488,7 +488,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
 
 ## 8. E7 — README fiel ao projeto (Req. 9)
 
-- [ ] **8.1 Reescrever o `README.md` nas onze seções da ordem de execução**
+- [x] **8.1 Reescrever o `README.md` nas onze seções da ordem de execução**
   - 1 O que é (pipeline offline de observação, Fase 1, limite do método
     declarado) · 2 Pré-requisitos (Python 3.10+ e, **em bloco separado do
     pip**, o binário do Tesseract, com link do instalador de Windows e

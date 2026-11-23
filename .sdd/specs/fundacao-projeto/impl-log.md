@@ -3116,3 +3116,72 @@ terminal ou da variável de ambiente.
 #### E6 encerrada — commit
 
 **Portão verde nas três verificações. E7 liberada** (Req. 10.6).
+
+---
+
+## E7 — README fiel ao projeto (Req. 9)
+
+### 8.1 — `README.md` reescrito nas onze seções ✅
+
+**Data:** 23/11/2026
+**Requisitos:** 2.7, 4.6, 5.6, 7.7, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6
+**Commit:** `5dbc82d` — `docs: rewrite README with 11 sections — task E7/8.1`
+
+#### As onze seções implementadas
+
+1. **O que é** — pipeline offline de observação, Fase 1, limite do método
+   declarado (sem verificação de confiança nem detecção de salto).
+2. **Pré-requisitos** — Python 3.10+ em subseção própria; Tesseract em
+   **bloco separado**, com link do instalador Windows
+   (`https://github.com/UB-Mannheim/tesseract/wiki`) e `tesseract --version`.
+3. **Instalação** — `python -m venv .venv`, `.\.venv\Scripts\Activate.ps1`,
+   `python -m pip install -e ".[dev]"`, `market-analyzer --help`. Nota de
+   rodapé com a alternativa sem ativação para máquinas com `RemoteSigned` ou
+   `Restricted` (anotada na tarefa 2.2).
+4. **Suíte de testes** — `pytest`, com instrução de executar da raiz.
+5. **Linter** — `ruff check .`, com resultado esperado ("sem nenhuma violação").
+6. **Exemplo real de CLI** — `market-analyzer --input
+   data/reference/initial_data.csv`, com a saída completa transcrita (8 linhas,
+   incluindo `Algodão de isolamento acústico` com acentos corretos).
+7. **Estrutura de pastas** — árv ore em texto bate pasta a pasta com
+   `structure.md` e com o disco: `src/market_analyzer/` com as cinco
+   subcamadas, `tests/`, `data/` com as quatro subpastas (incluindo
+   `reference/initial_data.csv` e `reference/ocr_samples.csv`), `.sdd/`,
+   `pyproject.toml`, `README.md`.
+8. **Dados** — tabela com as quatro pastas, versão ou não, e motivo.
+   `raw/` e `processed/` não versionadas; `fixtures/` e `reference/`
+   versionadas **por exceção deliberada**, com as negações do `.gitignore`
+   explicadas.
+9. **Comportamento de acentuação** — documenta que caractere irrepresentável
+   é substituído por sequência de escape `\uXXXX`, preservando o restante da
+   linha sem corrupção (Req. 11.4).
+10. **Git** — `.gitattributes` com `* text=auto`, regras de ignorar ancoradas
+    na raiz, pendência de chave SSH para push remoto.
+11. **Documentos** — `analise-inicial.md`, `validacao-inicial.md` e
+    `.sdd/specs/fundacao-projeto/`.
+
+#### Critérios que sumiram, como exigido
+
+| Item removido | Era | Por quê |
+|---|---|---|
+| `src/market_analyzer/storage` | citado em "Arquitetura" | não existe (V-15, Req. 9.1) |
+| `src/tests` | apontado como local dos testes | testes estão em `tests/` (Req. 9.2) |
+| "o projeto não usa Git" | afirmação literal | falsa desde o commit `35fdcc9` (Req. 9.3) |
+| `src/data` | citado na descrição de dados | dados em `data/` fora de `src/` (Req. 2.7) |
+
+#### Verificações antes do commit
+
+```
+$ grep -n "storage\|src/tests\|nao usa Git\|src/data" README.md
+(saída vazia)
+```
+
+Nenhum dos termos proibidos está presente. Os comandos das seções 3, 4, 5 e 6
+foram comparados contra os portões P1, P4 e E6 — são os mesmos que passaram
+em cada portão, transcritos literalmente.
+
+#### Resultado
+
+Req. 9.1 a 9.6 satisfeitos. A tarefa 8.2 (executar o README do início ao fim
+em ambiente zerado) é o portão desta etapa e depende de bloqueio humano H-6
+(download do Tesseract).
