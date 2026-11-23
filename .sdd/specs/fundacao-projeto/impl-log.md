@@ -3185,3 +3185,138 @@ em cada portão, transcritos literalmente.
 Req. 9.1 a 9.6 satisfeitos. A tarefa 8.2 (executar o README do início ao fim
 em ambiente zerado) é o portão desta etapa e depende de bloqueio humano H-6
 (download do Tesseract).
+
+---
+
+### 8.2 — README executado literalmente em ambiente zerado ✅
+
+**Data:** 23/11/2026
+**Requisitos:** 4.1, 4.7, 9.7, 9.8
+
+#### Procedimento
+
+`.venv/` apagado com `Remove-Item -Recurse -Force .venv`. PowerShell aberto na
+raiz do repositório. Cada comando do README executado exatamente como escrito,
+sem recorrer a nada fora do documento — exceto o instalador do Tesseract
+(bloqueio humano H-6, já instalado da tarefa 2.2).
+
+#### Execução passo a passo
+
+**Pré-requisitos**
+
+```powershell
+python --version
+```
+→ `Python 3.12.10` ✅
+
+`tesseract --version` — binário do H-6, já presente no PATH da máquina.
+Não foi reinstalado; a verificação do requisito já estava satisfeita.
+
+**Instalação**
+
+```powershell
+python -m venv .venv
+```
+→ ambiente criado sem erro. ✅
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+→ ativou; `$env:VIRTUAL_ENV` aponta para a raiz correta. Nenhum bloqueio de
+`ExecutionPolicy` — idêntico ao desvio 1 da tarefa 2.2 (perfil `Unrestricted`
+em `CurrentUser`). ✅
+
+```powershell
+python -m pip install -e ".[dev]"
+```
+
+Pacotes instalados:
+
+```
+Pillow-13.0.0  colorama-0.4.6  imageio-ffmpeg-0.8.1  iniconfig-2.3.1
+market-analyzer-0.1.0  numpy-2.5.5  packaging-26.3  pluggy-1.7.0
+pygments-2.21.0  pytesseract-0.3.13  pytest-9.2.0  ruff-0.17.6
+```
+
+> **Nota:** o `ruff` resolveu para **0.17.6**, um patch acima do 0.17.5 da
+> instalação anterior. O `pyproject.toml` declara `ruff>=0.17`, portanto
+> compatível. Nenhum ajuste necessário.
+
+```
+Successfully installed ... market-analyzer-0.1.0 ...
+```
+✅ Aspas obrigatórias no PowerShell — confirmado.
+
+```powershell
+market-analyzer --help
+```
+→ imprime usage completo com 5 opções; código de saída 0. ✅
+
+**Suíte de testes**
+
+```powershell
+pytest
+```
+
+```
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+configfile: pyproject.toml
+testpaths: tests
+collected 25 items
+
+tests\test_cli.py .                 [  4%]
+tests\test_dependencies.py ......   [ 28%]
+tests\test_frame_naming.py ........ [ 60%]
+tests\test_market_analyzer.py ....  [ 76%]
+tests\test_price_ocr.py ....        [ 92%]
+tests\test_video_sampler.py ..      [100%]
+
+25 passed in 0.11s
+```
+
+**25 verdes, 0 falhas** (Req. 4.7, 9.7). ✅
+
+**Linter**
+
+```powershell
+ruff check .
+```
+→ `All checks passed!` (Req. 9.7). ✅
+
+**Exemplo real de CLI**
+
+```powershell
+market-analyzer --input data/reference/initial_data.csv
+```
+
+```
+Item: Algodão de isolamento acústico
+Samples: 20
+Minimum: 110037
+Maximum: 220074
+Mean: 154691.55
+Median: 140745.00
+Simulated trades: 2
+Simulated profit: 179130.00
+```
+
+| Campo | Esperado | Obtido |
+|---|---|---|
+| Item | `Algodão de isolamento acústico` | idem ✅ |
+| Samples | 20 | 20 ✅ |
+| Minimum | 110037 | 110037 ✅ |
+| Maximum | 220074 | 220074 ✅ |
+| Mean | 154691.55 | 154691.55 ✅ |
+| Median | 140745.00 | 140745.00 ✅ |
+| Simulated trades | 2 | 2 ✅ |
+| Simulated profit | 179130.00 | 179130.00 ✅ |
+
+**Oito de oito.** Acentuação correta no console (chcp 65001) — Req. 9.8 e 11.1
+satisfeitos. ✅
+
+#### Nenhum ajuste ao README foi necessário
+
+Todos os comandos funcionaram exatamente como escritos. Nenhuma linha do
+documento precisou de correção. Req. 9.7 e 9.8 satisfeitos.
+
+#### E7 encerrada

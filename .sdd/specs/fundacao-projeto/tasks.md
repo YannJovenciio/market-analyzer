@@ -509,7 +509,7 @@ converteria o template-contrato em f-string inline e desfaria a extração.
     afirmação de que o projeto não usa Git e qualquer menção a `src/data`.
   - _Requisitos: 2.7, 4.6, 5.6, 7.7, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-- [ ] **8.2 Executar o README literalmente, do início ao fim, em ambiente zerado**
+- [x] **8.2 Executar o README literalmente, do início ao fim, em ambiente zerado**
   - Apagar `.venv/`, abrir um **PowerShell novo** na raiz e executar cada
     comando do documento exatamente como está escrito, sem recorrer a nada fora
     dele — exceto o download do instalador do Tesseract (bloqueio humano H-6).
