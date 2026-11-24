@@ -540,14 +540,14 @@ dependem umas das outras.
     acrescentar ali.
   - _Requisitos: 1.7_
 
-- [ ] **9.3 (P) Atualizar `tech.md`**
+- [x] **9.3 (P) Atualizar `tech.md`**
   - Marcar V-20 e V-21 como resolvidos nas pendências técnicas.
   - Registrar `pytest` como executor e `ruff` como linter na seção de stack e
     na seção de testes, substituindo a afirmação de que não há pytest, linter
     nem CI.
   - _Requisitos: 1.7_
 
-- [ ] **9.4 Atualizar o `spec.json` conforme o fluxo SDD**
+- [x] **9.4 Atualizar o `spec.json` conforme o fluxo SDD**
   - Fases e `ready_for_implementation` ajustados ao estado de conclusão da
     implementação.
   - _Requisitos: 10.5_

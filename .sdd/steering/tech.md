@@ -10,8 +10,10 @@
   buffer de frame; `imageio-ffmpeg` para decodificar o vídeo.
 - **OCR:** `pytesseract`, que é apenas um invólucro — ele exige o **binário do
   Tesseract instalado no sistema**, fora do alcance do `pip`.
-- **Testes:** `unittest` da biblioteca padrão. Não há pytest, linter, formatador
-  nem CI configurados (V-20).
+- **Testes e qualidade:** `pytest` (≥9.0) como executor de testes, `ruff`
+  (≥0.17, seleção `E4`, `E7`, `E9`, `F`, `UP032`) como linter. Ambos
+  instalados pelo grupo `dev` de `pyproject.toml`. Não há CI configurado.
+  (V-20 resolvido por `fundacao-projeto`)
 
 ### Pré-requisito externo que quebra a instalação ingênua
 
@@ -134,17 +136,21 @@ Observadas no código atual e a seguir em código novo:
 
 ## Testes
 
-- `unittest` com classes `XTests(unittest.TestCase)`, um arquivo por área.
-- Arquivos temporários via `tempfile.TemporaryDirectory()`, nunca escrita em
-  caminho fixo do projeto.
-- **Cobertura hoje é desigual** (V-08): estatística e simulador razoáveis;
-  `csv_loader` só no caminho feliz; `parse_price` com 4 casos e nenhum ruído
-  real; `prepare_price_region`, `read_price` e `ocr_batch` sem nenhum teste. E
-  `test_video_sampler.py` **nem importa**, por falta de `imageio_ffmpeg` — ou
-  seja, hoje nunca roda.
-- **Não existe teste de regressão de OCR**, porque não existem fixtures
-  rotuladas (V-02). Criá-las é pré-requisito de qualquer mudança no
-  pré-processamento de imagem — sem gabarito, ajustar limiar é tiro no escuro.
+- **Executor:** `pytest` (≥9.0), instalado via grupo `dev`. Configurado em
+  `[tool.pytest.ini_options]` com `testpaths = ["tests"]` e `addopts = ["-ra"]`.
+- **Linter:** `ruff` (≥0.17), com seleção `E4`, `E7`, `E9`, `F`, `UP032`.
+  Verificação completa com `ruff check .`.
+- **Estilo:** casos em `unittest.TestCase`, classes `XTests`, um arquivo por
+  área. Arquivos temporários via `tempfile.TemporaryDirectory()`, nunca caminho
+  fixo do projeto.
+- `test_video_sampler.py` **roda** desde que `imageio_ffmpeg` foi instalado em
+  E1 de `fundacao-projeto`: 2 casos cobrem os guardas de `sample_video`.
+- **Cobertura desigual** (V-08): estatística e simulador razoáveis; `csv_loader`
+  só no caminho feliz; `parse_price` com 4 casos e nenhum ruído real;
+  `prepare_price_region`, `read_price` e `ocr_batch` sem nenhum teste.
+- **Sem teste de regressão de OCR** (V-02): fixtures rotuladas não existem.
+  Criá-las é pré-requisito de qualquer mudança no pré-processamento de imagem —
+  sem gabarito, ajustar limiar é tiro no escuro.
 
 ## Pendências técnicas conhecidas
 
@@ -158,6 +164,11 @@ Não são o estado desejado. Estão aqui para não serem tomadas por convenção
 | Domínio incompleto (V-10) | Faltam menor oferta, quantidade efetivamente preenchida, taxa, preço líquido, tempo até a venda, servidor/canal | `dominio-mercado` |
 | Estatística rasa (V-11) | Sem percentis, volatilidade ou tempo em faixa — logo, sem como derivar limiar dos dados | `analise-estatistica` |
 | Backtest irreal (V-09, V-12) | Compra pela média em vez da menor oferta, liquidez infinita, taxa cobrada nas duas pontas sem confirmação da regra | `backtest-realista` |
-| Sem ferramental de dev (V-20) | Sem `optional-dependencies`, pytest, linter, formatador ou CI | `fundacao-projeto` |
-| Acentuação no console (V-21) | Saída sai corrompida no terminal do Windows em cp1252 | `fundacao-projeto` |
 | Decodificação integral do vídeo (V-22) | Percorre todos os frames para amostrar 1 a cada 10 s; tolerável nesta escala | baixa prioridade |
+
+## Resolvidos em `fundacao-projeto`
+
+| Item | Resolução |
+|---|---|
+| Sem ferramental de dev (V-20) | `pytest` e `ruff` configurados em `pyproject.toml` via grupo `dev`; linter ativo na seleção `UP032` |
+| Acentuação no console (V-21) | `configure_output_encoding()` em `cli.main()` força UTF-8 em `stdout`/`stderr` |

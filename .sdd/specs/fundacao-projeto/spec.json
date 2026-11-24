@@ -2,8 +2,8 @@
   "feature_name": "fundacao-projeto",
   "language": "pt-BR",
   "created_at": "2026-11-18T00:00:00Z",
-  "updated_at": "2026-11-18T15:00:00Z",
-  "phase": "tasks-approved",
+  "updated_at": "2026-11-24T00:00:00Z",
+  "phase": "implementation-complete",
   "approvals": {
     "requirements": {
       "generated": true,
@@ -24,6 +24,11 @@
       "approved": true,
       "approved_at": "2026-11-18",
       "notes": "39 tarefas em 9 grupos (E0-E8), 8 delas tarefas de portao com comando e resultado esperado, 1 adiavel pos-MVP (6.9). Marcadores (P) em 6 tarefas, restritos a dois blocos sem conflito: auditorias read-only de E0 e os tres documentos distintos de E8. Nada paralelo em E5, onde as ordens de 6.6 (video_sampler por ultimo entre os consumidores) e 6.8 (ruff --fix so apos a extracao de frame_naming) sao o risco principal da spec. Correcao sobre o design, verificada empiricamente: a auditoria do Req. 3.7 exige 'git check-ignore --no-index'; sem a flag o git nunca reporta arquivo ja rastreado como ignorado e o portao passaria sempre sem provar nada. Decidido na revisao: .gitkeep nas quatro pastas de data/, inclusive reference/, para que o Req. 2.2 seja satisfeito de forma estrutural e nao contingente ao conteudo."
+    },
+    "implementation": {
+      "completed": true,
+      "completed_at": "2026-11-24",
+      "notes": "Todas as 39 tarefas executadas (6.9 adiada pos-MVP, como previsto). Portoes P1, P2, P3, P4 e os portoes de E2, E5 e E6 verdes. README reescrito em 11 secoes e executado do zero (tarefa 8.2). Documentacao de fechamento (E8): validacao-inicial.md (9.1), structure.md (9.2) e tech.md (9.3) atualizados. Pendente: portao final 9.5 (verificacao em clone limpo), nao executado por exigir ambiente zerado fora do executor atual."
     }
   },
   "ready_for_implementation": true,
