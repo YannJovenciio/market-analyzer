@@ -532,7 +532,7 @@ dependem umas das outras.
     (V-06, V-16, V-17), acrescentando a cada um a localização atual ao lado.
   - _Requisitos: 1.7, 2.7_
 
-- [ ] **9.2 (P) Atualizar `structure.md`**
+- [x] **9.2 (P) Atualizar `structure.md`**
   - Mover V-04, V-14 a V-17 e V-19 de "Pendências estruturais" para resolvidos.
   - Confirmar que nenhum caminho `o/` remanescente serve de instrução — pela
     varredura da tarefa 1.3, o único ajuste pendente é a baixa do V-14.

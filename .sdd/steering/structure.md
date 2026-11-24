@@ -1,9 +1,9 @@
 # Estrutura — Market Analyzer
 
-> **Atenção antes de usar este documento como mapa.** A organização **lógica**
-> descrita na primeira metade está correta e deve ser preservada. A disposição
-> **física** atual tem defeitos conhecidos, listados no fim em "Pendências
-> estruturais". Não tome o que está lá por convenção vigente, e não replique.
+> **Atenção ao usar este documento como mapa.** A organização **lógica** e a
+> disposição **física** agora coincidem — `fundacao-projeto` resolveu todos os
+> defeitos que antes as separavam. Os itens resolvidos constam na seção
+> "Pendências estruturais" ao fim do documento, mantidos como registro histórico.
 
 ## Organização lógica (preservar)
 
@@ -94,24 +94,23 @@ Três categorias distintas, que não devem se misturar:
 `validacao-inicial.md` é o registro vivo do estado real e dos achados pendentes;
 ele deve ser atualizado conforme os itens forem resolvidos.
 
-## Pendências estruturais (defeitos, não padrões)
+## Pendências estruturais — resolvidas por `fundacao-projeto`
 
-Itens de `validacao-inicial.md` a serem corrigidos na spec `fundacao-projeto`.
-**Nenhum deles é convenção do projeto. Não imite.**
+Todos os itens abaixo foram corrigidos pela spec `fundacao-projeto`.
+Mantidos aqui como registro histórico. **Não são convenção do projeto. Não imite.**
 
-| ID | Defeito | Correção prevista |
+| ID | Defeito | Resolução |
 |---|---|---|
-| **V-14** | **A pasta `o/`.** O repositório git está em `market-analyzer/`, mas todo o conteúdo caiu em `market-analyzer/o/` por provável erro de digitação. Não há nenhuma razão para esse nível a mais. | Achatar: o conteúdo de `o/` sobe para a raiz do repositório. Inclui este diretório `.sdd/`. |
-| **V-16** | **Dados dentro de `src/`.** `initial_data.csv` está dentro do próprio pacote Python, e `src/data/` cai dentro da pasta de distribuição do setuptools. | Mover para `data/` fora de `src/`. |
-| **V-17** | **`.gitignore` com regras mal ancoradas.** `data/raw/` e `data/processed/` contêm barra no meio, então o git as ancora na pasta do próprio `.gitignore`, e não no caminho real dos dados. Por isso um CSV gerado acabou versionado. | Reescrever as regras ancoradas corretamente, com exceção explícita para as fixtures rotuladas. |
-| **V-19** | **`market_analyser.py` é shim inútil.** Compatibilidade com a grafia britânica em um projeto de 1 commit — não há histórico a preservar. | Remover. |
-| **V-15** | **README desatualizado em três pontos:** cita `storage/` que não existe, aponta os testes para `src/tests` quando estão em `tests/`, e afirma que o projeto não usa Git quando já há repositório. | Reescrever junto com a correção da estrutura. |
-| **V-04** | **Atalho `.lnk` versionado** apontando para pasta temporária do Windows. Não é portável e não resolve. | Remover do versionamento. |
+| **V-14** ✅ | **A pasta `o/`.** O repositório git estava em `market-analyzer/`, mas todo o conteúdo caía em `market-analyzer/o/` por provável erro de digitação. Não havia nenhuma razão para esse nível a mais. | Resolvido em E0 — `fundacao-projeto`. Conteúdo de `o/` movido para a raiz; histórico preservado (renomeações R, alcança `35fdcc9`). |
+| **V-16** ✅ | **Dados dentro de `src/`.** `initial_data.csv` estava dentro do próprio pacote Python, e `src/data/` caía dentro da pasta de distribuição do setuptools. | Resolvido em E3 — `fundacao-projeto`. CSVs movidos para `data/reference/`; `src/data/` removida. |
+| **V-17** ✅ | **`.gitignore` com regras mal ancoradas.** `data/raw/` e `data/processed/` continham barra no meio, então o git as ancorara na pasta do próprio `.gitignore`, e não no caminho real dos dados. Por isso um CSV gerado acabou versionado. | Resolvido em E3 — `fundacao-projeto`. `.gitignore` reescrito com ancoragem na raiz e exceções por negação para `fixtures/` e `reference/`. |
+| **V-19** ✅ | **`market_analyser.py` era shim inútil.** Compatibilidade com a grafia britânica em um projeto de 1 commit — não havia histórico a preservar. | Resolvido em E4 — `fundacao-projeto`. Shim removido por `git rm`. |
+| **V-15** ✅ | **README desatualizado em três pontos:** citava `storage/` que não existia, apontava os testes para `src/tests` quando estavam em `tests/`, e afirmava que o projeto não usava Git quando já havia repositório. | Resolvido em E7 — `fundacao-projeto`. README reescrito nas onze seções. |
+| **V-04** ✅ | **Atalho `.lnk` versionado** apontando para pasta temporária do Windows. Não era portável e não resolvia. | Resolvido em E4 — `fundacao-projeto`. Atalho removido por `git rm`. |
 
-### Estrutura de destino
+### Estrutura atual
 
-Depois de `fundacao-projeto`, o repositório deve ficar assim — pastas, não
-arquivos:
+O repositório está assim depois de `fundacao-projeto` — pastas, não arquivos:
 
 ```text
 market-analyzer/
